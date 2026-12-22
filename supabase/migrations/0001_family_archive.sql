@@ -92,14 +92,26 @@ alter table public.sources enable row level security;
 alter table public.claim_sources enable row level security;
 
 -- Public visitors can only read explicitly published records.
-create policy "public can read public people" on public.people
-for select using (visibility = 'public' or public.is_family_member());
+create policy "public and authorised family can read people" on public.people
+for select using (
+  visibility = 'public'
+  or (
+    public.is_family_member()
+    and (
+      visibility = 'family'
+      or created_by = auth.uid()
+      or public.family_role() in ('owner','editor')
+    )
+  )
+);
 
 create policy "family can add people" on public.people
 for insert to authenticated with check (public.is_family_member() and created_by = auth.uid());
 
-create policy "family can update people" on public.people
-for update to authenticated using (public.is_family_member()) with check (public.is_family_member());
+create policy "editors can update people" on public.people
+for update to authenticated
+using (public.family_role() in ('owner','editor'))
+with check (public.family_role() in ('owner','editor'));
 
 create policy "family can delete people" on public.people
 for delete to authenticated using (public.family_role() in ('owner','editor'));
@@ -113,8 +125,18 @@ for select using (public.is_family_member());
 create policy "family can manage relationships" on public.relationships
 for all to authenticated using (public.is_family_member()) with check (public.is_family_member() and created_by = auth.uid());
 
-create policy "public can read public events" on public.events
-for select using (visibility = 'public' or public.is_family_member());
+create policy "public and authorised family can read events" on public.events
+for select using (
+  visibility = 'public'
+  or (
+    public.is_family_member()
+    and (
+      visibility = 'family'
+      or created_by = auth.uid()
+      or public.family_role() in ('owner','editor')
+    )
+  )
+);
 
 create policy "family can manage events" on public.events
 for all to authenticated using (public.is_family_member()) with check (public.is_family_member() and created_by = auth.uid());
