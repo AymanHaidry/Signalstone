@@ -1,379 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Signalstone</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="A considered home for family history, people, places and memories.">
+  <title>The Family Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/app.js"></script>
 </head>
 <body>
-  <!-- Cosmic Background -->
-  <div class="mw-space">
-    <div class="mw-stars"></div>
-    <div class="mw-galaxy"></div>
-    <div class="mw-dust"></div>
-    <div class="mw-core"></div>
-    <div class="mw-star-cloud"></div>
-    <div class="mw-nebula one"></div>
-    <div class="mw-nebula two"></div>
-    <div class="mw-nebula three"></div>
-    <div class="mw-vignette"></div>
-  </div>
-  <div class="galaxy"></div>
-  <div class="blackhole"></div>
-  <div class="nebula"></div>
-  <div class="grain"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="overview" aria-label="Family Archive home">
+        <span class="brand-mark">F<span>.</span></span>
+        <span class="brand-copy"><strong>Family Archive</strong><small>A living history</small></span>
+      </a>
+      <div class="side-label">COLLECTION</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-item" data-view="tree"><span class="nav-icon">⑂</span>Family tree</button>
+        <button class="nav-item" data-view="people"><span class="nav-icon">◉</span>People</button>
+        <button class="nav-item" data-view="timeline"><span class="nav-icon">◷</span>Timeline</button>
+        <button class="nav-item" data-view="places"><span class="nav-icon">⌖</span>Places</button>
+        <button class="nav-item" data-view="archive"><span class="nav-icon">▤</span>Archive</button>
+      </nav>
+      <div class="side-label side-label-spaced">STEWARDSHIP</div>
+      <nav class="nav">
+        <button class="nav-item" data-view="research"><span class="nav-icon">⌕</span>Research notes</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings & access</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Private by design</strong><small>Your family's story stays yours.</small></div></div>
+        <button class="account-button" id="account-button"><span class="account-avatar">?</span><span class="account-copy"><strong id="account-name">Guest access</strong><small id="account-status">Not signed in</small></span><span class="account-more">···</span></button>
+      </div>
+    </aside>
 
-  <div id="app">
-    <!-- ========== ONBOARDING ========== -->
-    <div id="onboarding" class="screen">
-      <div class="onboarding-center">
-        <div class="ob-brand">
-          <span class="ob-icon">◈</span>
-          <h1>Signalstone</h1>
-        </div>
-        <p class="ob-tagline">One Stone. Every way to reach them.</p>
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>THE COLLECTION</span><b>/</b><strong id="crumb-current">Overview</strong></div>
+        <div class="top-actions"><span class="save-state" id="connection-state"><i></i> Local workspace</span><button class="button button-dark button-small" id="top-add">＋ Add record</button></div>
+      </header>
 
-        <div class="liquid-glass ob-card">
-          <div id="ob-create">
-            <h2>Forge your Stone</h2>
-            <p class="ob-sub">Your permanent communication identity</p>
-
-            <div class="form-group">
-              <label class="form-label">Display Name</label>
-              <input type="text" id="ob-name" class="form-input" placeholder="Ayman" maxlength="30">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Avatar</label>
-              <div class="avatar-picker" id="ob-avatars">
-                <button class="avatar-option active" data-avatar="◈">◈</button>
-                <button class="avatar-option" data-avatar="🪨">🪨</button>
-                <button class="avatar-option" data-avatar="🧿">🧿</button>
-                <button class="avatar-option" data-avatar="⚡">⚡</button>
-                <button class="avatar-option" data-avatar="🔮">🔮</button>
-                <button class="avatar-option" data-avatar="🌌">🌌</button>
-                <button class="avatar-option" data-avatar="👤">👤</button>
-                <button class="avatar-option" data-avatar="🦊">🦊</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Bio <span class="form-hint">— optional</span></label>
-              <input type="text" id="ob-bio" class="form-input" placeholder="AI/ML • Bangalore" maxlength="80">
-            </div>
-
-            <button class="btn-primary btn-full" onclick="createStone()">
-              <span>Create Stone</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-            <p id="ob-error" class="error"></p>
+      <section class="view active" id="view-overview">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> A PLACE FOR WHAT MATTERS</div>
+            <h1>Every family has<br><em>a story worth keeping.</em></h1>
+            <p>A thoughtful home for the people, places and moments that make your family yours.</p>
+            <div class="hero-actions"><button class="button button-dark" data-action="add-person">Begin your archive <span>↗</span></button><button class="text-button" data-view="tree">Explore the family tree <span>→</span></button></div>
           </div>
-
-          <div id="ob-created" class="hidden">
-            <div class="stone-reveal">
-              <div class="stone-icon" id="ob-stone-icon">◈</div>
-              <h2 id="ob-stone-name">Ayman</h2>
-              <p class="stone-id" id="ob-stone-id">STONE-XXXX</p>
-              <p class="stone-hint">This is your Stone ID. Save it to log in anywhere.</p>
-            </div>
-            <button class="btn-primary btn-full" onclick="enterApp()">Enter Signalstone</button>
+          <div class="hero-art" aria-label="Abstract archival illustration">
+            <div class="art-frame"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="art-branch branch-a"></div><div class="art-branch branch-b"></div><div class="art-caption">ROOTED IN MEMORY<br><small>EST. IN EVERY GENERATION</small></div></div>
+            <span class="art-index">FIG. 01 — CONTINUITY</span>
           </div>
         </div>
-      </div>
-    </div>
+        <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2>A family's living record</h2></div><span class="muted" id="last-updated">A new beginning</span></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">PEOPLE</span><strong id="stat-people">—</strong><small>Names and life stories</small><span class="stat-symbol">◉</span></article>
+          <article class="stat-card"><span class="stat-label">GENERATIONS</span><strong id="stat-generations">—</strong><small>Connected across time</small><span class="stat-symbol">⑂</span></article>
+          <article class="stat-card"><span class="stat-label">PLACES</span><strong id="stat-places">—</strong><small>Where the story unfolded</small><span class="stat-symbol">⌖</span></article>
+          <article class="stat-card"><span class="stat-label">ARCHIVE ITEMS</span><strong id="stat-media">—</strong><small>Photographs and documents</small><span class="stat-symbol">▤</span></article>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card feature-tree" data-view="tree"><span class="feature-kicker">01 / LINEAGE</span><span class="feature-icon">⑂</span><strong>See how the branches connect.</strong><small>Explore the family, one relationship at a time.</small><span class="feature-link">Open family tree ↗</span></button>
+          <button class="feature-card feature-archive" data-view="archive"><span class="feature-kicker">02 / MEMORY</span><span class="feature-icon">▧</span><strong>Keep the things that tell the story.</strong><small>Bring photographs, letters and records together.</small><span class="feature-link">Visit the archive ↗</span></button>
+          <button class="feature-card feature-timeline" data-view="timeline"><span class="feature-kicker">03 / TIME</span><span class="feature-icon">◷</span><strong>Put a lifetime into perspective.</strong><small>Follow milestones across generations.</small><span class="feature-link">View timeline ↗</span></button>
+        </div>
+        <div class="bottom-note"><span>✳</span><p><strong>Start with what you know.</strong> Dates can be approximate. Stories can be family-reported. Unknowns are welcome here, too.</p><button class="text-button" data-view="research">How we preserve evidence →</button></div>
+      </section>
 
-    <!-- ========== MAIN APP ========== -->
-    <div id="main-app" class="hidden">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <div class="sidebar-header">
-          <div class="sidebar-brand">
-            <span class="brand-icon">◈</span>
-            <span>Signalstone</span>
-          </div>
-          <button class="sidebar-new" onclick="showNewMenu()" title="New conversation">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-        </div>
+      <section class="view" id="view-tree">
+        <div class="page-intro"><div class="eyebrow">LINEAGE / 01</div><h1>The family tree</h1><p>Relationships are the structure. Every person has a place in the story.</p></div>
+        <div class="tree-toolbar"><div class="segmented"><button class="selected" data-tree-mode="all">All people</button><button data-tree-mode="ancestors">Ancestors</button><button data-tree-mode="descendants">Descendants</button></div><div class="tree-tools"><button class="button button-outline button-small" id="tree-fit">Fit view</button><button class="button button-dark button-small" data-action="add-person">＋ Add person</button></div></div>
+        <div class="tree-canvas" id="tree-canvas"><div class="empty-panel"><div class="empty-illustration">⑂</div><h2>Your family tree begins here.</h2><p>Add a person, then connect parents, children and partners. The tree will grow as your archive does.</p><button class="button button-dark" data-action="add-person">Add the first person</button></div></div>
+        <p class="canvas-hint">Tip · Select any person card to open their record.</p>
+      </section>
 
-        <div class="sidebar-search">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" placeholder="Search or start new..." id="sidebar-search" oninput="searchConversations(this.value)">
-        </div>
+      <section class="view" id="view-people">
+        <div class="page-intro page-intro-row"><div><div class="eyebrow">THE PEOPLE / 02</div><h1>People</h1><p>Remembering the lives behind every branch.</p></div><button class="button button-dark" data-action="add-person">＋ Add person</button></div>
+        <div class="list-toolbar"><label class="search-box"><span>⌕</span><input id="people-search" placeholder="Search names and stories…" autocomplete="off"></label><select id="people-filter"><option value="all">All records</option><option value="living">Living</option><option value="deceased">Deceased</option></select></div>
+        <div class="people-grid" id="people-grid"><div class="empty-panel"><div class="empty-illustration">◉</div><h2>No people added yet.</h2><p>Begin with someone whose story you want to preserve.</p><button class="button button-dark" data-action="add-person">Add a person</button></div></div>
+      </section>
 
-        <div class="sidebar-list" id="sidebar-list">
-          <!-- Conversations injected here -->
-        </div>
+      <section class="view" id="view-timeline">
+        <div class="page-intro"><div class="eyebrow">THROUGH THE YEARS / 03</div><h1>A timeline of lives</h1><p>Small moments, turning points and the passages between them.</p></div>
+        <div class="timeline-wrap" id="timeline-list"><div class="empty-panel"><div class="empty-illustration">◷</div><h2>Time will take shape here.</h2><p>Add life events to bring the family's history into focus.</p><button class="button button-dark" data-action="add-event">＋ Add an event</button></div></div>
+      </section>
 
-        <div class="sidebar-footer">
-          <div class="sidebar-user" onclick="showStoneCard()">
-            <div class="su-avatar" id="su-avatar">◈</div>
-            <div class="su-info">
-              <span class="su-name" id="su-name">You</span>
-              <span class="su-status" id="su-status">Available</span>
-            </div>
-            <div class="su-presence" id="su-presence-dot"></div>
-          </div>
-        </div>
-      </aside>
+      <section class="view" id="view-places">
+        <div class="page-intro page-intro-row"><div><div class="eyebrow">A SENSE OF PLACE / 04</div><h1>Places</h1><p>Villages, cities and countries woven into the family story.</p></div><button class="button button-dark" data-action="add-place">＋ Add place</button></div>
+        <div class="places-grid" id="places-grid"><div class="empty-panel"><div class="empty-illustration">⌖</div><h2>Where has your story taken you?</h2><p>Collect the places that shaped your family.</p><button class="button button-dark" data-action="add-place">Add a place</button></div></div>
+      </section>
 
-      <!-- Main Area -->
-      <main class="main-area" id="main-area">
-        <!-- Empty State -->
-        <div class="empty-state" id="empty-state">
-          <div class="empty-icon-large">◈</div>
-          <h2>Select a conversation</h2>
-          <p>Choose someone from the sidebar, or press <kbd>Ctrl</kbd>+<kbd>Space</kbd> to reach someone fast.</p>
-        </div>
+      <section class="view" id="view-archive">
+        <div class="page-intro page-intro-row"><div><div class="eyebrow">OBJECTS & MEMORY / 05</div><h1>The archive</h1><p>Photographs, documents, recordings and things worth passing on.</p></div><button class="button button-dark" data-action="add-media">＋ Add item</button></div>
+        <div class="archive-toolbar"><div class="segmented"><button class="selected" data-archive-filter="all">Everything</button><button data-archive-filter="photo">Photographs</button><button data-archive-filter="document">Documents</button><button data-archive-filter="other">Other</button></div><span class="muted" id="archive-count">0 items</span></div>
+        <div class="archive-grid" id="archive-grid"><div class="empty-panel"><div class="empty-illustration">▤</div><h2>A place for the original pieces.</h2><p>Preserve a photograph, a letter, a certificate or an oral-history recording.</p><button class="button button-dark" data-action="add-media">Add the first item</button></div></div>
+      </section>
 
-        <!-- Conversation View -->
-        <div class="conversation-view hidden" id="conversation-view">
-          <!-- Header -->
-          <header class="conv-header">
-            <div class="conv-header-info">
-              <div class="conv-avatar" id="conv-avatar">◈</div>
-              <div class="conv-meta">
-                <h3 id="conv-name">Name</h3>
-                <span class="conv-presence" id="conv-presence">Available</span>
-              </div>
-            </div>
-            <div class="conv-header-actions">
-              <button class="conv-btn" onclick="startCall('voice')" title="Voice call">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-              </button>
-              <button class="conv-btn" onclick="startCall('video')" title="Video call">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-              </button>
-              <button class="conv-btn" onclick="showConvInfo()" title="Info">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              </button>
-            </div>
-          </header>
+      <section class="view" id="view-research">
+        <div class="page-intro"><div class="eyebrow">PROVENANCE / 06</div><h1>Research notes</h1><p>Preserve what is known, where it came from and what remains uncertain.</p></div>
+        <div class="research-principles"><article><span>01</span><h3>Separate fact from memory.</h3><p>A family recollection is valuable evidence, but it is not the same as a contemporary document.</p></article><article><span>02</span><h3>Keep the source attached.</h3><p>Record who supplied a detail, when it was recorded and where it can be checked.</p></article><article><span>03</span><h3>Leave room for uncertainty.</h3><p>Approximate dates and unresolved identities should remain visibly uncertain.</p></article></div>
+        <div class="section-heading compact-heading"><div><div class="eyebrow">FIELD NOTES</div><h2>Open questions & findings</h2></div><button class="button button-outline button-small" data-action="add-note">＋ Add note</button></div>
+        <div id="notes-list" class="notes-list"><div class="empty-inline">No research notes yet. Add a note when a question, source or discovery needs to be preserved.</div></div>
+      </section>
 
-          <!-- Messages -->
-          <div class="messages-area" id="messages-area">
-            <!-- Messages injected here -->
-          </div>
+      <section class="view" id="view-settings">
+        <div class="page-intro"><div class="eyebrow">STEWARDSHIP / 07</div><h1>Settings & access</h1><p>Decide who can contribute and what the world can see.</p></div>
+        <div class="settings-layout">
+          <article class="settings-card"><div class="settings-card-head"><div><div class="eyebrow">ACCOUNT</div><h2>Family access</h2></div><span class="settings-icon">⌑</span></div><p id="auth-description">Connect a Supabase project to enable secure family sign-in and shared records.</p><div class="auth-actions" id="auth-actions"><button class="button button-dark" id="sign-in">Sign in</button><button class="button button-outline" id="sign-up">Request access</button></div><div class="form-hint" id="auth-message">Local workspace is available without an account. Local records stay in this browser.</div></article>
+          <article class="settings-card"><div class="settings-card-head"><div><div class="eyebrow">VISIBILITY</div><h2>Public & private</h2></div><span class="settings-icon">◉</span></div><p>Every person, event and archive item has a visibility setting. Private records are never made public by default.</p><div class="visibility-row"><span><strong>Public</strong><small>Approved historical material</small></span><span class="pill pill-green">Opt-in only</span></div><div class="visibility-row"><span><strong>Family</strong><small>Approved family members</small></span><span class="pill">Sign-in required</span></div><div class="visibility-row"><span><strong>Restricted</strong><small>Selected custodians only</small></span><span class="pill">Limited</span></div></article>
+          <article class="settings-card"><div class="settings-card-head"><div><div class="eyebrow">PORTABILITY</div><h2>Your archive belongs to you.</h2></div><span class="settings-icon">↗</span></div><p>Export a JSON backup of the records stored in this workspace. Keep an independent copy of important originals.</p><div class="settings-actions"><button class="button button-outline" id="export-data">Export archive</button><label class="button button-outline file-label">Import JSON<input type="file" id="import-data" accept="application/json"></label></div></article>
+          <article class="settings-card"><div class="settings-card-head"><div><div class="eyebrow">CONNECTION</div><h2>Database status</h2></div><span class="settings-icon">⌘</span></div><p id="database-status">Checking configuration…</p><div class="form-hint">The public browser key is safe to expose only when Supabase Row Level Security is enabled and policies are installed. Never put a service-role key here.</div></article>
+        </div>
+      </section>
 
-          <!-- Composer -->
-          <div class="composer">
-            <div class="composer-tools">
-              <button class="composer-tool" onclick="toggleComposerType('text')" title="Text">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-              </button>
-              <button class="composer-tool" onclick="toggleComposerType('code')" title="Code">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              </button>
-              <button class="composer-tool" onclick="document.getElementById('file-input').click()" title="File">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-              </button>
-              <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(this)">
-            </div>
-            <div class="composer-input-wrap">
-              <textarea 
-                id="composer-input" 
-                class="composer-input" 
-                placeholder="Message..." 
-                rows="1"
-                onkeydown="handleComposerKey(event)"
-                oninput="autoResize(this)"
-              ></textarea>
-              <button class="composer-send" onclick="sendMessage()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <!-- ========== QUICK SWITCHER (Ctrl+Space) ========== -->
-    <div class="quick-switcher hidden" id="quick-switcher">
-      <div class="qs-overlay" onclick="hideQuickSwitcher()"></div>
-      <div class="liquid-glass qs-panel">
-        <div class="qs-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" id="qs-input" placeholder="Who do you want to reach?" oninput="searchStones(this.value)" onkeydown="handleQsKey(event)">
-        </div>
-        <div class="qs-results" id="qs-results">
-          <!-- Results -->
-        </div>
-        <div class="qs-hint">
-          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-          <span><kbd>Enter</kbd> Reach</span>
-          <span><kbd>Esc</kbd> Close</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== NEW MENU ========== -->
-    <div class="modal-overlay hidden" id="new-menu-modal">
-      <div class="liquid-glass modal new-menu-modal">
-        <div class="modal-header">
-          <h3 class="modal-title">New</h3>
-          <button class="modal-close" onclick="hideNewMenu()">×</button>
-        </div>
-        <div class="new-options">
-          <button class="new-option" onclick="showStartDM()">
-            <span class="new-opt-icon">💬</span>
-            <div>
-              <strong>Direct Message</strong>
-              <span>Reach someone by their Stone</span>
-            </div>
-          </button>
-          <button class="new-option" onclick="showCreateCircle()">
-            <span class="new-opt-icon">⭕</span>
-            <div>
-              <strong>Circle</strong>
-              <span>A group of Stones</span>
-            </div>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== START DM ========== -->
-    <div class="modal-overlay hidden" id="start-dm-modal">
-      <div class="liquid-glass modal">
-        <div class="modal-header">
-          <h3 class="modal-title">Reach by Stone</h3>
-          <button class="modal-close" onclick="hideStartDM()">×</button>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Enter Stone ID</label>
-          <input type="text" id="dm-stone-input" class="form-input" placeholder="ABCD1234" maxlength="8" style="text-transform:uppercase">
-        </div>
-        <button class="btn-primary btn-full" onclick="startDM()">Reach</button>
-      </div>
-    </div>
-
-    <!-- ========== CREATE CIRCLE ========== -->
-    <div class="modal-overlay hidden" id="create-circle-modal">
-      <div class="liquid-glass modal">
-        <div class="modal-header">
-          <h3 class="modal-title">Create Circle</h3>
-          <button class="modal-close" onclick="hideCreateCircle()">×</button>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Circle Name</label>
-          <input type="text" id="circle-name" class="form-input" placeholder="Grade 10 Friends" maxlength="40">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Add Stones (comma-separated IDs)</label>
-          <input type="text" id="circle-stones" class="form-input" placeholder="ABCD1234, WXYZ5678">
-        </div>
-        <button class="btn-primary btn-full" onclick="createCircle()">Create Circle</button>
-      </div>
-    </div>
-
-    <!-- ========== STONE CARD ========== -->
-    <div class="modal-overlay hidden" id="stone-card-modal">
-      <div class="liquid-glass modal stone-card-modal">
-        <div class="modal-header">
-          <h3 class="modal-title">Your Stone</h3>
-          <button class="modal-close" onclick="hideStoneCard()">×</button>
-        </div>
-        <div class="stone-card-body">
-          <div class="sc-avatar" id="sc-avatar">◈</div>
-          <h2 id="sc-name">Name</h2>
-          <p class="sc-id" id="sc-id">ID</p>
-          <p class="sc-bio" id="sc-bio">Bio</p>
-          <div class="sc-qr" id="sc-qr">
-            <div class="qr-loading">Generating...</div>
-          </div>
-          <div class="sc-actions">
-            <button class="btn-secondary btn-full" onclick="copyStoneId()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-              Copy ID
-            </button>
-            <button class="btn-secondary btn-full" onclick="downloadQR()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-              Save QR
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== PRESENCE MENU ========== -->
-    <div class="presence-menu hidden" id="presence-menu">
-      <div class="pm-option" onclick="setPresence('available')">
-        <span class="pm-dot green"></span>
-        <div><strong>Available</strong></div>
-      </div>
-      <div class="pm-option" onclick="setPresence('busy')">
-        <span class="pm-dot red"></span>
-        <div><strong>Busy</strong></div>
-      </div>
-      <div class="pm-option" onclick="setPresence('dnd')">
-        <span class="pm-dot purple"></span>
-        <div><strong>Do Not Disturb</strong></div>
-      </div>
-      <div class="pm-option" onclick="setPresence('away')">
-        <span class="pm-dot yellow"></span>
-        <div><strong>Away</strong></div>
-      </div>
-      <div class="pm-option" onclick="setPresence('gaming')">
-        <span class="pm-dot cyan"></span>
-        <div><strong>🎮 Gaming</strong></div>
-      </div>
-      <div class="pm-option" onclick="setPresence('studying')">
-        <span class="pm-dot blue"></span>
-        <div><strong>📚 Studying</strong></div>
-      </div>
-      <div class="pm-divider"></div>
-      <div class="pm-custom">
-        <input type="text" id="pm-custom-input" placeholder="Custom status..." maxlength="30">
-        <button onclick="setCustomPresence()">Set</button>
-      </div>
-    </div>
-
-    <!-- ========== INCOMING CALL ========== -->
-    <div class="modal-overlay hidden" id="incoming-call-modal">
-      <div class="liquid-glass modal call-modal">
-        <div class="call-ring-avatar" id="inc-avatar">◈</div>
-        <h2 id="inc-name">Someone</h2>
-        <p class="call-sub" id="inc-sub">Incoming voice call</p>
-        <div class="call-actions-row">
-          <button class="call-btn decline" onclick="declineCall()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2l2 4m0 0l2-4m-2 4v6m0 0l6 6m-6-6l-6 6"/></svg>
-            Decline
-          </button>
-          <button class="call-btn accept" onclick="acceptCall()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-            Accept
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== ACTIVE CALL ========== -->
-    <div class="call-overlay hidden" id="active-call-overlay">
-      <div class="call-overlay-bg"></div>
-      <div class="call-overlay-content">
-        <div class="call-ov-avatar" id="call-ov-avatar">◈</div>
-        <h2 id="call-ov-name">Name</h2>
-        <p class="call-ov-timer" id="call-ov-timer">00:00</p>
-        <audio id="remote-audio" autoplay></audio>
-        <div class="call-ov-controls">
-          <button class="call-ov-btn" onclick="toggleMute()" id="btn-mute">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-          <button class="call-ov-btn end" onclick="endCall()">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2l2 4m0 0l2-4m-2 4v6m0 0l6 6m-6-6l-6 6"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========== TOASTS ========== -->
-    <div class="toast-container" id="toast-container"></div>
+      <footer class="footer"><span>F. &nbsp; A family is a story still being written.</span><span>MADE TO BE KEPT · <span id="footer-year"></span></span></footer>
+    </main>
   </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="client.js"></script>
+  <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">NEW RECORD</div><h2 id="modal-title">Add to the archive</h2></div><button class="modal-close" id="modal-close" aria-label="Close">×</button></div><form id="record-form"><div id="modal-fields"></div><div class="modal-actions"><button type="button" class="button button-outline" id="modal-cancel">Cancel</button><button type="submit" class="button button-dark" id="modal-submit">Save record</button></div></form></section></div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
 </body>
 </html>
