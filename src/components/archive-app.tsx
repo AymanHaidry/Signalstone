@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronLeft,
   ChevronRight, CircleHelp, Clock3, Compass, FileText, Filter, Fingerprint,
@@ -60,7 +60,7 @@ export default function ArchiveApp() {
   const filtered = people.filter(p => (p.display_name + " " + (p.branch ?? "") + " " + (p.summary ?? "")).toLowerCase().includes(query.toLowerCase()));
   const setPage = (id: string) => { setSection(id); setSelected(null); setNotice(""); };
 
-  async function addPerson(e: React.FormEvent) {
+  async function addPerson(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
     setBusy(true);
