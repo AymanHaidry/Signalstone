@@ -64,7 +64,7 @@ export default function ArchiveApp() {
     e.preventDefault();
     if (!name.trim()) return;
     setBusy(true);
-    const payload = { display_name:name.trim(), birth_year:year ? Number(year) : null, summary:summary.trim() || null, branch:branch.trim() || null, visibility:"family" as const };
+    const payload = { display_name:name.trim(), birth_year:year ? Number(year) : null, summary:summary.trim() || null, branch:branch.trim() || null, visibility:"family" as const, ...(supabase && userEmail ? { created_by:(await supabase.auth.getUser()).data.user?.id ?? null } : {}) };
     if (supabase && userEmail) {
       const { data, error } = await supabase.from("people").insert(payload).select().single();
       if (error) { setNotice(error.message); setBusy(false); return; }
