@@ -11,13 +11,22 @@ create table if not exists public.family_members (
   created_at timestamptz not null default now()
 );
 
-create or replace function public.is_approved_family_member()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists(select 1 from public.family_members where user_id = auth.uid() and approved = true); $$;
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
 
-create or replace function public.is_family_custodian()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists(select 1 from public.family_members where user_id = auth.uid() and approved = true and role = 'custodian'); $$;
+create or replace function private.is_approved_family_member()
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists(select 1 from public.family_members where user_id = (select auth.uid()) and approved = true and (select auth.uid()) is not null); $$;
+
+create or replace function private.is_family_custodian()
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists(select 1 from public.family_members where user_id = (select auth.uid()) and approved = true and role = 'custodian' and (select auth.uid()) is not null); $$;
+
+revoke all on function private.is_approved_family_member() from public;
+revoke all on function private.is_family_custodian() from public;
+grant execute on function private.is_approved_family_member() to anon, authenticated;
+grant execute on function private.is_family_custodian() to anon, authenticated;
 
 create table if not exists public.people (
   id uuid primary key default gen_random_uuid(),
@@ -88,50 +97,56 @@ alter table public.notes enable row level security;
 
 -- Family members can see their own membership row. Custodians manage approvals.
 create policy "members read own membership" on public.family_members for select
-  using (user_id = auth.uid() or public.is_family_custodian());
+  using (user_id = auth.uid() or private.is_family_custodian());
 create policy "custodians manage membership" on public.family_members for all
-  using (public.is_family_custodian()) with check (public.is_family_custodian());
+  using (private.is_family_custodian()) with check (private.is_family_custodian());
 
 -- Public sees only explicitly public records. Approved family members see family records.
 create policy "people visibility read" on public.people for select
-  using (visibility = 'public' or (visibility = 'family' and public.is_approved_family_member()) or (visibility = 'restricted' and public.is_family_custodian()));
+  using (visibility = 'public' or (visibility = 'family' and private.is_approved_family_member()) or (visibility = 'restricted' and private.is_family_custodian()));
 create policy "approved members create people" on public.people for insert
-  with check (public.is_approved_family_member() and created_by = auth.uid());
+  with check (private.is_approved_family_member() and created_by = auth.uid());
 create policy "approved members update people" on public.people for update
-  using (public.is_approved_family_member()) with check (public.is_approved_family_member());
+  using (private.is_approved_family_member()) with check (private.is_approved_family_member());
 create policy "custodians delete people" on public.people for delete
-  using (public.is_family_custodian());
+  using (private.is_family_custodian());
 
 create policy "events visibility read" on public.events for select
-  using (visibility = 'public' or (visibility = 'family' and public.is_approved_family_member()) or (visibility = 'restricted' and public.is_family_custodian()));
+  using (visibility = 'public' or (visibility = 'family' and private.is_approved_family_member()) or (visibility = 'restricted' and private.is_family_custodian()));
 create policy "approved members manage events" on public.events for all
-  using (public.is_approved_family_member()) with check (public.is_approved_family_member());
+  using (private.is_approved_family_member()) with check (private.is_approved_family_member());
 
 create policy "places visibility read" on public.places for select
-  using (visibility = 'public' or (visibility = 'family' and public.is_approved_family_member()) or (visibility = 'restricted' and public.is_family_custodian()));
+  using (visibility = 'public' or (visibility = 'family' and private.is_approved_family_member()) or (visibility = 'restricted' and private.is_family_custodian()));
 create policy "approved members manage places" on public.places for all
-  using (public.is_approved_family_member()) with check (public.is_approved_family_member());
+  using (private.is_approved_family_member()) with check (private.is_approved_family_member());
 
 create policy "media visibility read" on public.media for select
-  using (visibility = 'public' or (visibility = 'family' and public.is_approved_family_member()) or (visibility = 'restricted' and public.is_family_custodian()));
+  using (visibility = 'public' or (visibility = 'family' and private.is_approved_family_member()) or (visibility = 'restricted' and private.is_family_custodian()));
 create policy "approved members manage media" on public.media for all
-  using (public.is_approved_family_member()) with check (public.is_approved_family_member());
+  using (private.is_approved_family_member()) with check (private.is_approved_family_member());
 
 create policy "notes visible to approved family" on public.notes for select
-  using (public.is_approved_family_member());
+  using (private.is_approved_family_member());
 create policy "approved members manage notes" on public.notes for all
-  using (public.is_approved_family_member()) with check (public.is_approved_family_member());
+  using (private.is_approved_family_member()) with check (private.is_approved_family_member());
 
 -- Storage bucket for family scans and photographs. Keep it private.
 insert into storage.buckets (id, name, public) values ('family-archive','family-archive',false)
 on conflict (id) do nothing;
 create policy "family members read archive files" on storage.objects for select
-  using (bucket_id = 'family-archive' and public.is_approved_family_member());
+  using (bucket_id = 'family-archive' and private.is_approved_family_member());
 create policy "family members upload archive files" on storage.objects for insert
-  with check (bucket_id = 'family-archive' and public.is_approved_family_member());
+  with check (bucket_id = 'family-archive' and private.is_approved_family_member());
 create policy "custodians delete archive files" on storage.objects for delete
-  using (bucket_id = 'family-archive' and public.is_family_custodian());
+  using (bucket_id = 'family-archive' and private.is_family_custodian());
 
 -- Bootstrap: after creating your own Supabase account, run this once with your auth.users UUID:
 -- insert into public.family_members(user_id, display_name, role, approved)
 -- values ('YOUR-AUTH-USER-UUID', 'Archive Custodian', 'custodian', true);
+
+-- Explicit Data API privileges (RLS remains the row-level gate).
+grant select on public.people, public.events, public.places, public.media to anon, authenticated;
+grant insert, update, delete on public.people, public.events, public.places, public.media to authenticated;
+grant select, insert, update, delete on public.notes to authenticated;
+grant select on public.family_members to authenticated;
