@@ -38,9 +38,12 @@
 
   async function loadData() {
     if(mode!=='cloud'||!supabase) return;
-    if(!user){data=emptyData();renderAll();return;}
     const tables=['people','events','places','media','notes'];
-    const results=await Promise.all(tables.map(t=>supabase.from(t).select('*').order('created_at',{ascending:true})));
+    const results=await Promise.all(tables.map(t=>{
+      let query=supabase.from(t).select('*').order('created_at',{ascending:true});
+      if(!user && t!=='notes') query=query.eq('visibility','public');
+      return query;
+    }));
     let failed=false;
     results.forEach((r,i)=>{if(r.error){failed=true;console.error(tables[i],r.error);}else data[tables[i]]=r.data||[];});
     if(failed) toast('Some records could not load. Check the Supabase schema and access policies.');
@@ -73,20 +76,46 @@
     const canvas=$('#tree-canvas');
     if(!data.people.length){canvas.innerHTML=emptyState('⑂','Your family tree begins here.','Add a person, then connect parents, children and partners. The tree will grow as your archive does.','add-person','Add the first person');return;}
     const people=data.people;
+    const byId=new Map(people.map(p=>[p.id,p]));
+    const memo=new Map();
+    function generation(p,seen=new Set()){
+      if(memo.has(p.id))return memo.get(p.id);
+      if(seen.has(p.id))return 1;
+      const next=new Set(seen);next.add(p.id);
+      const parents=(p.parent_ids||[]).map(pid=>byId.get(pid)).filter(Boolean);
+      const value=parents.length?Math.max(...parents.map(parent=>generation(parent,next)))+1:1;
+      memo.set(p.id,value);return value;
+    }
     const levels=new Map();
-    people.forEach(p=>{const l=Number(p.generation)||1;if(!levels.has(l))levels.set(l,[]);levels.get(l).push(p);});
+    people.forEach(p=>{const level=generation(p);if(!levels.has(level))levels.set(level,[]);levels.get(level).push(p);});
     const sorted=[...levels.entries()].sort((a,b)=>a[0]-b[0]);
     const maxRows=Math.max(...sorted.map(x=>x[1].length));
-    const width=Math.max(canvas.clientWidth, sorted.length*220, 760), height=Math.max(470,maxRows*125+70);
-    let nodes='', lines='';
-    sorted.forEach(([level,items],col)=>{
+    const width=Math.max(canvas.clientWidth,sorted.length*250+90,760);
+    const height=Math.max(430,maxRows*125+100);
+    const positions=new Map();
+    sorted.forEach(([level,items,col])=>{
       items.forEach((p,row)=>{
-        const x=col*(width/Math.max(1,sorted.length-1||1))+45;
-        const y=(height/(items.length+1))*(row+1)-31;
-        nodes+='<button class="tree-person" data-person="'+safe(p.id)+'" style="left:'+Math.min(width-190,x)+'px;top:'+y+'px"><strong>'+safe(p.full_name)+'</strong><small>'+safe(p.is_deceased?'IN MEMORIAM':'FAMILY RECORD')+'</small></button>';
+        const x=55+col*250;
+        const y=48+row*125;
+        positions.set(p.id,{x,y,cx:x+83,top:y,bottom:y+62});
       });
     });
-    canvas.innerHTML='<div style="position:relative;width:'+width+'px;height:'+height+'px;min-width:100%"><svg class="tree-lines" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+lines+'</svg>'+nodes+'</div>';
+    let paths='';
+    people.forEach(child=>{
+      const childPos=positions.get(child.id);
+      (child.parent_ids||[]).forEach(pid=>{
+        const parentPos=positions.get(pid);if(!parentPos||!childPos)return;
+        const x1=parentPos.cx,y1=parentPos.bottom,x2=childPos.cx,y2=childPos.top;
+        const mid=(y1+y2)/2;
+        paths+='<path d="M '+x1+' '+y1+' C '+x1+' '+mid+', '+x2+' '+mid+', '+x2+' '+y2+'" fill="none" stroke="#b7beaa" stroke-width="1.5"/>';
+      });
+    });
+    let nodes='';
+    people.forEach(p=>{
+      const pos=positions.get(p.id);
+      nodes+='<button class="tree-person" data-person="'+safe(p.id)+'" style="left:'+pos.x+'px;top:'+pos.y+'px"><strong>'+safe(p.full_name)+'</strong><small>'+safe(p.is_deceased?'IN MEMORIAM':'FAMILY RECORD')+'</small></button>';
+    });
+    canvas.innerHTML='<div style="position:relative;width:'+width+'px;height:'+height+'px;min-width:100%"><svg class="tree-lines" viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none">'+paths+'</svg>'+nodes+'</div>';
   }
   function renderTimeline(){
     const rows=data.events.slice().sort((a,b)=>(a.event_date||'9999').localeCompare(b.event_date||'9999'));
