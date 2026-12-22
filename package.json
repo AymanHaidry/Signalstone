@@ -1,13 +1,1 @@
-{
-  "name": "signalstone",
-  "version": "2.0.0",
-  "description": "Signalstone — One Stone. Every way to reach them.",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "dependencies": {
-    "express": "^4.18.2",
-    "socket.io": "^4.7.2",
-    "qrcode": "^1.5.3",
-    "uuid": "^9.0.0"
-  }
-}
+{"name":"family-archive","version":"1.0.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start","lint":"eslint ."},"dependencies":{"@supabase/supabase-js":"^2.57.0","lucide-react":"^0.468.0","next":"^15.5.3","react":"^19.1.1","react-dom":"^19.1.1"},"devDependencies":{"@eslint/eslintrc":"^3.3.1","@types/node":"^22.18.6","@types/react":"^19.1.13","@types/react-dom":"^19.1.9","eslint":"^9.35.0","eslint-config-next":"^15.5.3","typescript":"^5.9.2"}}
